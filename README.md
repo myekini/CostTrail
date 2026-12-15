@@ -13,9 +13,22 @@
 </div>
 
 > [!NOTE]
-> **Status: in development.** This README is the design. Sections marked *(planned)* do not exist yet. Results will be published here only when they are measured, on synthetic data.
+> **Status: in development.** The November close replay runs locally. The broader product below is the design. Sections marked *(planned)* do not exist yet. Results will be published here only when they are measured, on synthetic data.
 
 ---
+
+## Replay the November close
+
+Install Python 3.11+ and run from the repository root.
+
+```sh
+python -m pip install -r requirements.txt
+python -m src.close
+```
+
+Payments closed at $12,000 and now shows $14,400. The replay first applies a $600 billing correction under the original rule, then applies a revised rule that shifts $1,800 from Platform to Payments. Company spend rises by $600. Each run prints its source file, rule, line allocations and totals in USD cents.
+
+The two synthetic CSV snapshots use a minimal billed-cost schema. The fixture covers one month and currency. Production export ingestion, amortization, Scout and MCP are planned.
 
 ## The question
 
@@ -28,7 +41,7 @@ Most showback reports fail one of two tests:
 
 CostTrail is a small, inspectable pipeline that passes both tests on purpose. Every allocated cent points back to a source billing row and the rule that moved it.
 
-## What v1 does
+## What v0.1 does
 
 | Capability | Detail |
 |---|---|
@@ -68,7 +81,7 @@ flowchart TB
 
     subgraph SERVE["5 · Serve"]
         direction LR
-        API["FastAPI<br/>read-only"] --> UI["Streamlit<br/>cost explorer"]
+        API["FastAPI<br/>read-only"] --> UI["Next.js<br/>Ask Scout and cost view"]
         API --> VAR["variance explainer<br/>LLM + validator"]
     end
 
@@ -229,7 +242,7 @@ costtrail/
 │   ├── allocate/       allocation engine and rule loader
 │   ├── checks/         data quality and reconciliation
 │   └── explain/        variance decomposition, LLM client, validator
-├── app/                FastAPI service and Streamlit explorer
+├── app/                FastAPI service and Next.js front end
 ├── evals/              evaluation sets and scored results
 ├── tests/              unit tests, including the total-preservation invariant
 ├── docs/               design notes and decisions
@@ -238,27 +251,29 @@ costtrail/
 
 ## Roadmap
 
-### Later releases: Scout gains skills
+Re-planned 16 November 2026. Scout ships as an agent in the first release instead of arriving later.
 
-CostTrail's assistant is **Scout**, the cost analyst. In v1 it has one skill, the variance explainer. Each later release gives it a new one. v1 is the only scope that counts until it ships.
-
-| Release | Scout's new skill |
-|---|---|
-| **v2 Ask Scout** | A semantic layer of cost metrics exposed as tools (`get_cost`, `compare_periods`, `allocation_trace`, `tag_coverage`, `top_movers`, `explain_variance`). A FinOps analyst agent that answers questions like "why did the data team's cost rise in September?" through those tools only, and cites the source rows. The same tools served as an **MCP server**, so any MCP-capable assistant can query the cost model. Scored on 40 to 60 questions with known answers, including ones it should refuse |
-| **v3 Watch & fix** | A daily anomaly watch (deterministic statistics) with agent-written investigation notes, and a tag-fix proposer: it suggests an owner for untagged spend, a human approves, and the change is written only to CostTrail's own allocation mapping, never to the cloud account |
-
-The agent never writes SQL against raw tables, stays read-only until v3, has every figure checked against its tool results, and treats tags and resource names as untrusted text.
-
-### v1
+### v0.1
 
 - [x] Repository, CI, design
-- [ ] Synthetic generator with planted faults and ground truth
-- [ ] Staging, billed and amortized views
+- [x] Replay a synthetic close with a billing correction and a revised shared-cost rule
+- [ ] Loader for a FOCUS-format billing export
+- [ ] Billed and amortized views
 - [ ] Allocation engine with the total-preservation invariant under test
 - [ ] Data-quality and reconciliation checks
-- [ ] Read-only cost explorer, deployed
-- [ ] Variance explainer and its evaluation set
-- [ ] First release: one-command run, published scores, 3-minute walkthrough
+- [ ] Six read-only tools: `get_cost`, `compare_periods`, `top_movers`, `allocation_trace`, `tag_coverage`, `explain_variance`
+- [ ] Scout: an agent that answers through those tools only and cites source rows
+- [ ] Every figure in an answer checked against the tool results
+- [ ] The same tools served as an MCP server
+- [ ] 50-question test set with known answers, scored in CI
+- [ ] Web UI: Ask Scout with its trace, cost view, scores
+- [ ] Run on a real export; one-command run; published scores
+
+### Later
+
+A daily anomaly watch (deterministic statistics) with agent-written investigation notes, and a tag-fix proposer: it suggests an owner for untagged spend, a human approves, and the change is written only to CostTrail's own allocation mapping, never to the cloud account.
+
+Scout never writes SQL against raw tables, is read-only in v0.1, and treats tags and resource names as untrusted text.
 
 ## Quick start *(planned)*
 
