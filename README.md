@@ -251,29 +251,28 @@ costtrail/
 
 ## Roadmap
 
-Re-planned 16 November 2026. Scout ships as an agent in the first release instead of arriving later.
+Each version is small, tagged and useful on its own.
 
-### v0.1
+| Version | Ships | Done when |
+|---|---|---|
+| **v0.1 Trace** *(next)* | Load a FOCUS-format CSV, allocate it with versioned rules, compare two bills and separate billing changes from rule changes. Command line | The allocated total equals the bill to the cent |
+| **v0.2 Explain** | Scout explains one change in plain words. Any number that doesn't match a computed fact is blocked | 20 test cases scored in CI, including cases Scout must refuse |
+| **v0.3 Ask** | Amortized view. Six read-only tools: `get_cost`, `compare_periods`, `top_movers`, `allocation_trace`, `tag_coverage`, `explain_variance`. Scout answers through them, on the command line and as an MCP server | 50 questions with known answers, scored for accuracy, refusals, cost and speed |
+| **v1.0 Use** | A web screen showing each answer beside its trace | Tested on a real export and used by people outside the project |
+
+### v0.1 checklist
 
 - [x] Repository, CI, design
 - [x] Replay a synthetic close with a billing correction and a revised shared-cost rule
 - [ ] Loader for a FOCUS-format billing export
-- [ ] Billed and amortized views
-- [ ] Allocation engine with the total-preservation invariant under test
-- [ ] Data-quality and reconciliation checks
-- [ ] Six read-only tools: `get_cost`, `compare_periods`, `top_movers`, `allocation_trace`, `tag_coverage`, `explain_variance`
-- [ ] Scout: an agent that answers through those tools only and cites source rows
-- [ ] Every figure in an answer checked against the tool results
-- [ ] The same tools served as an MCP server
-- [ ] 50-question test set with known answers, scored in CI
-- [ ] Web UI: Ask Scout with its trace, cost view, scores
-- [ ] Run on a real export; one-command run; published scores
+- [ ] Any number of teams and rules from one config file
+- [ ] Checks for duplicates, missing owners and mixed currencies
+- [ ] Compare any two bills and list what moved
+- [ ] One command on the sample data, then on your own file
 
-### Later
+**After v1.0, if people ask for it:** a daily anomaly watch, and a tag-fix proposer that a human approves and that writes only to CostTrail's own mapping.
 
-A daily anomaly watch (deterministic statistics) with agent-written investigation notes, and a tag-fix proposer: it suggests an owner for untagged spend, a human approves, and the change is written only to CostTrail's own allocation mapping, never to the cloud account.
-
-Scout never writes SQL against raw tables, is read-only in v0.1, and treats tags and resource names as untrusted text.
+Scout is read-only, never writes SQL against raw tables, and treats tags and resource names as untrusted text.
 
 ## Quick start *(planned)*
 
